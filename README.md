@@ -321,6 +321,4 @@ Implemented: server-side-only API key, upload type and size checks, duplicate de
 | Upload shows FAILED | The error text is shown next to the file; the most common causes are the key, credit, or a scanned PDF without text |
 | Page shows old behavior after editing code | Restart the server (or run it with `--reload`) and hard-refresh with Ctrl+F5 |
 
-## License
 
-Educational use. Add the license of your choice before publishing.
