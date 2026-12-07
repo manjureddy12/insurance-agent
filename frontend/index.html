@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Insurance Implementation AI Agent</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        background: #f4f6f8;
+        color: #1c2733;
+      }
+      header {
+        background: #12355b;
+        color: #fff;
+        padding: 12px 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0 16px 0 0;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+        padding: 10px 20px 0;
+        background: #fff;
+        border-bottom: 1px solid #d9dee3;
+      }
+      nav button {
+        border: 0;
+        background: none;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-size: 15px;
+        border-bottom: 3px solid transparent;
+      }
+      nav button.active {
+        border-color: #12355b;
+        font-weight: 600;
+      }
+      main {
+        padding: 20px;
+        max-width: 1100px;
+        margin: auto;
+      }
+      section {
+        display: none;
+      }
+      section.active {
+        display: block;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #d9dee3;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      input,
+      textarea,
+      select {
+        padding: 8px;
+        border: 1px solid #b8c0c8;
+        border-radius: 6px;
+        font: inherit;
+      }
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      button.btn {
+        background: #12355b;
+        color: #fff;
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 14px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button.green {
+        background: #1b7f3b;
+      }
+      button.red {
+        background: #b3261e;
+      }
+      button.amber {
+        background: #b26a00;
+      }
+      .badge {
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        background: #e3e8ee;
+      }
+      .PROCESSED,
+      .APPROVED {
+        background: #cdeed7;
+      }
+      .FAILED,
+      .REJECTED {
+        background: #f8d0cd;
+      }
+      .RUNNING,
+      .QUEUED,
+      .PROCESSING {
+        background: #d6e6fa;
+      }
+      .WAITING_APPROVAL,
+      .NEEDS_CLARIFICATION {
+        background: #fde8b8;
+      }
+      .msg {
+        margin: 8px 0;
+        padding: 10px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+      }
+      .user {
+        background: #e3edf8;
+      }
+      .bot {
+        background: #fff;
+        border: 1px solid #d9dee3;
+      }
+      .src {
+        font-size: 12px;
+        color: #445;
+      }
+      .err {
+        color: #b3261e;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+      }
+      td,
+      th {
+        border: 1px solid #d9dee3;
+        padding: 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      pre {
+        background: #f0f3f6;
+        padding: 10px;
+        border-radius: 6px;
+        overflow: auto;
+        font-size: 12px;
+      }
+      .req {
+        cursor: pointer;
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+      }
+      .req:hover {
+        background: #f0f5fb;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Insurance Implementation AI Agent</h1>
+      <select id="projectSelect" onchange="selectProject(this.value)"></select>
+      <input id="newProject" placeholder="New project name" />
+      <button class="btn" onclick="createProject()">Create project</button>
+    </header>
+    <nav>
+      <button id="nav-docs" class="active" onclick="showTab('docs')">
+        Documents
+      </button>
+      <button id="nav-chat" onclick="showTab('chat')">Ask documents</button>
+      <button id="nav-reqs" onclick="showTab('reqs')">
+        Requirements &amp; agent
+      </button>
+    </nav>
+    <main>
+      <section id="tab-docs" class="active">
+        <div class="card">
+          <b>Upload PDF / DOCX / TXT</b><br /><br />
+          <input type="file" id="fileInput" accept=".pdf,.docx,.txt" />
+          <button class="btn" onclick="uploadDoc()">Upload</button>
+          <span id="uploadMsg"></span>
+        </div>
+        <div class="card" id="docList">Select or create a project.</div>
+      </section>
+
+      <section id="tab-chat">
+        <div class="card">
+          <div id="chatBox"></div>
+          <div style="display: flex; gap: 8px; margin-top: 10px">
+            <input
+              id="chatInput"
+              style="flex: 1"
+              placeholder="e.g. What is the no-claim bonus rule?"
+              onkeydown="if (event.key === 'Enter') sendChat();"
+            />
+            <button class="btn" onclick="sendChat()">Ask</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-reqs">
+        <div class="card">
+          <b>Submit a requirement</b>
+          <textarea id="reqText" rows="3">
+Implement a 20% discount for customers who have not made any claims during the previous policy year.</textarea
+          ><br /><br />
+          <button class="btn" onclick="submitReq()">
+            Submit &amp; analyze with AI agent
+          </button>
+          <span id="reqMsg" class="err"></span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 14px">
+          <div class="card" id="reqList">No requirements yet.</div>
+          <div class="card" id="reqDetail">Select a requirement.</div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      let projectId = null,
+        chatHistory = [],
+        selectedReq = null,
+        lastSig = "";
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      async function api(path, opts = {}) {
+        const r = await fetch("/api" + path, opts);
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok)
+          throw new Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : JSON.stringify(data.detail || r.statusText),
+          );
+        return data;
+      }
+      const post = (p, body) =>
+        api(p, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+      function showTab(t) {
+        ["docs", "chat", "reqs"].forEach((n) => {
+          $("tab-" + n).classList.toggle("active", n === t);
+          $("nav-" + n).classList.toggle("active", n === t);
+        });
+      }
+
+      // ---- projects ----
+      async function loadProjects(selectId) {
+        const list = await api("/projects");
+        $("projectSelect").innerHTML = list
+          .map((p) => `<option value="${p.id}">${esc(p.name)}</option>`)
+          .join("");
+        if (list.length) selectProject(selectId || projectId || list[0].id);
+      }
+      async function createProject() {
+        const name = $("newProject").value.trim();
+        if (!name) return;
+        const p = await post("/projects", { name });
+        $("newProject").value = "";
+        loadProjects(p.id);
+      }
+      function selectProject(id) {
+        projectId = Number(id);
+        $("projectSelect").value = projectId;
+        chatHistory = [];
+        $("chatBox").innerHTML = "";
+        selectedReq = null;
+        $("reqDetail").innerHTML = "Select a requirement.";
+        loadDocs();
+        loadReqs();
+      }
+
+      // ---- documents ----
+      async function loadDocs() {
+        if (!projectId) return;
+        const docs = await api(`/projects/${projectId}/documents`);
+        $("docList").innerHTML = docs.length
+          ? `<table><tr><th>File</th><th>Status</th><th>Chunks</th><th></th></tr>` +
+            docs
+              .map(
+                (
+                  d,
+                ) => `<tr><td>${esc(d.filename)}</td><td><span class="badge ${d.status}">${d.status}</span> <span class="err">${esc(d.error)}</span></td>
+    <td>${d.chunk_count}</td><td><button class="btn red" onclick="deleteDoc(${d.id})">Delete</button></td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : "No documents yet.";
+      }
+      async function uploadDoc() {
+        const f = $("fileInput").files[0];
+        if (!projectId || !f) {
+          $("uploadMsg").textContent = "Choose a project and a file first.";
+          return;
+        }
+        $("uploadMsg").textContent = "Processing (extract, chunk, embed)...";
+        const fd = new FormData();
+        fd.append("file", f);
+        try {
+          const r = await fetch(`/api/projects/${projectId}/documents/upload`, {
+            method: "POST",
+            body: fd,
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.detail);
+          $("uploadMsg").textContent =
+            d.status === "FAILED" ? "Failed: " + d.error : "Done.";
+        } catch (e) {
+          $("uploadMsg").textContent = e.message;
+        }
+        $("fileInput").value = "";
+        loadDocs();
+      }
+      async function deleteDoc(id) {
+        await api("/documents/" + id, { method: "DELETE" });
+        loadDocs();
+      }
+
+      // ---- chat ----
+      function addMsg(cls, html) {
+        $("chatBox").insertAdjacentHTML(
+          "beforeend",
+          `<div class="msg ${cls}">${html}</div>`,
+        );
+      }
+      async function sendChat() {
+        const q = $("chatInput").value.trim();
+        if (!q || !projectId) return;
+        $("chatInput").value = "";
+        addMsg("user", esc(q));
+        addMsg("bot", "Thinking...");
+        try {
+          const r = await post(`/projects/${projectId}/chat`, {
+            question: q,
+            history: chatHistory,
+          });
+          $("chatBox").lastChild.remove();
+          addMsg(
+            "bot",
+            esc(r.answer) +
+              (r.sources.length
+                ? "<hr>" +
+                  r.sources
+                    .map(
+                      (s) =>
+                        `<div class="src"><b>[${s.label}]</b> ${esc(s.source_reference)}</div>`,
+                    )
+                    .join("")
+                : ""),
+          );
+          chatHistory.push(
+            { role: "user", content: q },
+            { role: "assistant", content: r.answer },
+          );
+        } catch (e) {
+          $("chatBox").lastChild.remove();
+          addMsg("bot", '<span class="err">' + esc(e.message) + "</span>");
+        }
+      }
+
+      // ---- requirements ----
+      async function submitReq() {
+        $("reqMsg").textContent = "";
+        try {
+          const r = await post(`/projects/${projectId}/requirements`, {
+            text: $("reqText").value,
+          });
+          await post(`/requirements/${r.id}/analyze`, {});
+          selectedReq = r.id;
+          lastSig = "";
+          loadReqs();
+          openReq(r.id);
+        } catch (e) {
+          $("reqMsg").textContent = e.message;
+        }
+      }
+      async function loadReqs() {
+        if (!projectId) return;
+        const rows = await api(`/projects/${projectId}/requirements`);
+        $("reqList").innerHTML = rows.length
+          ? rows
+              .map(
+                (
+                  r,
+                ) => `<div class="req" onclick="selectedReq=${r.id};lastSig='';openReq(${r.id})">
+    #${r.id} <span class="badge ${r.status}">${r.status}</span><br><small>${esc(r.text.slice(0, 80))}</small></div>`,
+              )
+              .join("")
+          : "No requirements yet.";
+      }
+      async function openReq(id) {
+        const r = await api("/requirements/" + id);
+        const sig = r.id + r.status + r.current_node + r.updated_at;
+        if (sig === lastSig) return; // avoid wiping the comment box while typing
+        lastSig = sig;
+        renderReq(r);
+      }
+      function renderReq(r) {
+        const x = r.result || {};
+        let h = `<h3>Requirement #${r.id} <span class="badge ${r.status}">${r.status}</span></h3><p>${esc(r.text)}</p>`;
+        if (r.status === "RUNNING" || r.status === "QUEUED")
+          h += `<p>Agent running... current node: <b>${esc(r.current_node || "starting")}</b></p>`;
+        if (r.error) h += `<p class="err">${esc(r.error)}</p>`;
+        if (x.requirement_category)
+          h += `<p><b>Category:</b> ${esc(x.requirement_category)} &nbsp; <b>Product:</b> ${esc(x.product_type)}</p>`;
+        if (x.validation_status === "NEEDS_CLARIFICATION")
+          h += `<div class="card"><b>Needs clarification</b><ul>${(x.validation_issues || []).map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`;
+        if (x.retrieved_context)
+          h += `<details><summary><b>Retrieved sources (${x.retrieved_context.length})</b></summary>${x.retrieved_context.map((c) => `<div class="src">${esc(c.source_reference)} (distance ${c.distance})</div>`).join("")}</details>`;
+        if (x.analysis)
+          h += `<details><summary><b>Analysis</b></summary><pre>${esc(JSON.stringify(x.analysis, null, 2))}</pre></details>`;
+        if ((x.conflicting_requirements || []).length)
+          h += `<div class="card"><b>Conflicts found</b><ul>${x.conflicting_requirements.map((c) => `<li>[${esc(c.severity)}] ${esc(c.description)}<br><span class="src">${esc((c.sources || []).join("; "))}</span></li>`).join("")}</ul></div>`;
+        if ((x.ambiguities || []).length)
+          h += `<details><summary><b>Ambiguities</b></summary><ul>${x.ambiguities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>`;
+        if (x.configuration_proposal)
+          h += `<b>Configuration proposal</b><pre>${esc(JSON.stringify(x.configuration_proposal, null, 2))}</pre>`;
+        if ((x.generated_test_cases || []).length)
+          h +=
+            `<b>Test cases (${x.generated_test_cases.length})</b><table><tr><th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Input</th><th>Expected</th></tr>` +
+            x.generated_test_cases
+              .map(
+                (t) =>
+                  `<tr><td>${esc(t.test_id)}</td><td>${esc(t.title)}</td><td>${esc(t.category)}</td><td>${esc(t.priority)}</td><td>${esc(t.input_data)}</td><td>${esc(t.expected_result)}</td></tr>`,
+              )
+              .join("") +
+            "</table>";
+        if ((x.test_assumptions || []).length)
+          h += `<p class="src"><b>Test assumptions:</b> ${x.test_assumptions.map(esc).join("; ")}</p>`;
+        if (r.status === "WAITING_APPROVAL")
+          h += `<div class="card"><b>Reviewer decision</b><br><textarea id="comment" rows="2" placeholder="Comment (required for reject / request changes)"></textarea><br><br>
+    <button class="btn green" onclick="review(${r.id},'approve')">Approve</button>
+    <button class="btn red" onclick="review(${r.id},'reject')">Reject</button>
+    <button class="btn amber" onclick="review(${r.id},'request_changes')">Request changes</button> <span id="revMsg" class="err"></span></div>`;
+        if (r.review_comment && r.status !== "WAITING_APPROVAL")
+          h += `<p><b>Reviewer comment:</b> ${esc(r.review_comment)}</p>`;
+        if ((x.tool_execution_history || []).length)
+          h += `<details><summary><b>Tool calls (${x.tool_execution_history.length})</b></summary><pre>${esc(JSON.stringify(x.tool_execution_history, null, 2))}</pre></details>`;
+        $("reqDetail").innerHTML = h;
+      }
+      async function review(id, decision) {
+        try {
+          await post(`/requirements/${id}/review`, {
+            decision,
+            comment: $("comment").value,
+          });
+          lastSig = "";
+          openReq(id);
+          loadReqs();
+        } catch (e) {
+          $("revMsg").textContent = e.message;
+        }
+      }
+
+      setInterval(() => {
+        if (projectId) {
+          loadReqs();
+          if (selectedReq) openReq(selectedReq);
+        }
+      }, 2500);
+      loadProjects();
+    </script>
+  </body>
+</html>

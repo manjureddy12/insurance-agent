@@ -1,0 +1,20 @@
+Northwind Assurance - Motor Policy Specification
+Version 2.1 (fictional sample data)
+
+1. Eligibility
+1.1 Policyholders must be between 21 and 70 years old.
+1.2 Vehicles older than 12 years require a manual inspection before cover is issued.
+
+2. Discounts
+2.1 No Claim Bonus
+Customers with no recent claims receive a 10% no-claim bonus discount.
+2.2 Loyalty Discount
+Customers who renewed three consecutive times receive an additional 5% discount.
+
+3. Claims
+3.1 Claims must be reported within 7 days of the incident.
+3.2 Customers with more than two claims in three years may be refused renewal.
+
+4. Cancellation
+4.1 Cancellation requests are processed within 5 working days.
+4.2 The refund is pro-rata with no administrative fee.

@@ -1,0 +1,33 @@
+Northwind Assurance - Motor Insurance Business Requirements Document (BRD)
+Version 1.0 (fictional sample data)
+
+1. Purpose
+This document describes the business requirements for the Motor Private Car insurance product.
+
+2. Policy Eligibility
+2.1 Eligible Customers
+The policyholder must be between 18 and 75 years old and hold a valid driving licence.
+2.2 Eligible Vehicles
+Private cars up to 10 years old are eligible. Commercial vehicles are not eligible.
+
+3. Premium Calculation
+3.1 Base Premium
+Base premium is 3% of the vehicle insured declared value (IDV).
+3.2 Loadings
+A 10% loading applies when the driver is under 25 years old.
+
+4. Discounts
+4.1 Online Purchase Discount
+A 5% discount applies to policies bought through the online portal.
+4.2 No Claim Bonus
+Customers who made no claims during the previous policy year receive a 15% discount on the own-damage premium. The no-claim bonus is lost if a claim is made.
+4.3 Maximum Discount
+The total of all discounts cannot exceed 25% of the base premium.
+
+5. Renewal
+5.1 Policies renew annually. A renewal notice is sent 30 days before expiry.
+5.2 A grace period of 15 days is allowed after expiry. The no-claim bonus is retained only if the policy is renewed within the grace period.
+
+6. Cancellation
+6.1 Customers may cancel at any time with written notice.
+6.2 The refund is pro-rata, minus a 10% administrative fee, and only if no claim was made.
